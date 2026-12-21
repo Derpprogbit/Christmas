@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
   <title>A Christmas Surprise</title>
-    <meta property="og:title" content="A Christmas Surprise" />
-    <meta property="og:description" content="Merry Christmas, Pat!" />
-    <meta property="og:image" content="https://derpprogbit.github.io/Christmas/images/cover.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://derpprogbit.github.io/Christmas/" />
+  <meta property="og:title" content="A Christmas Surprise" />
+  <meta property="og:description" content="Merry Christmas, Pat!" />
+  <meta property="og:image" content="https://derpprogbit.github.io/Christmas/images/cover.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://derpprogbit.github.io/Christmas/" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -650,7 +650,7 @@
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="relative z-10 w-full max-w-2xl mx-auto px-5 py-20 sm:py-24 min-h-screen flex flex-col justify-center">
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-5 pt-20 pb-28 sm:pt-24 sm:pb-32 min-h-screen flex flex-col justify-center">
 
     <!-- ==========================================
          1. DISGUISED WELCOME SCREEN
@@ -1174,14 +1174,80 @@
 
   </main>
 
+  <!-- Fixed Bottom Back / Next Navigation Bar -->
+  <nav
+    id="nav-controls"
+    aria-label="Page navigation"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm flex items-center justify-between gap-2 px-2 py-2 rounded-full bg-charcoal/85 backdrop-blur-md border border-gold/35 shadow-[0_10px_30px_rgba(0,0,0,0.65)]"
+  >
+    <button
+      id="btn-back"
+      type="button"
+      onclick="goBack()"
+      class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-obsidian/70 border border-gold/25 text-gold-soft text-xs sm:text-sm font-medium hover:bg-burgundy/40 active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
+    >
+      <span>←</span>
+      <span>Back</span>
+    </button>
+
+    <span id="nav-step-indicator" class="text-[11px] tracking-[0.18em] text-gold-soft/75 font-medium select-none">
+      1 / 8
+    </span>
+
+    <button
+      id="btn-next"
+      type="button"
+      onclick="goForward()"
+      class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-burgundy/70 border border-gold/40 text-white text-xs sm:text-sm font-medium hover:bg-burgundy-bright active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
+    >
+      <span>Next</span>
+      <span>→</span>
+    </button>
+  </nav>
+
   <script>
     /* ==============================================================
-       1. SECTION NAVIGATION
+       1. SECTION NAVIGATION (WITH BACK / FORWARD CONTROLS)
     ============================================================== */
+    const sectionOrder = [
+      'section-welcome',
+      'section-chapters',
+      'section-cards',
+      'section-envelope',
+      'section-door',
+      'section-room',
+      'section-unwrap',
+      'section-certificate'
+    ];
+    let currentSectionIndex = 0;
+
+    function updateNavControls() {
+      const nav = document.getElementById('nav-controls');
+      const backBtn = document.getElementById('btn-back');
+      const nextBtn = document.getElementById('btn-next');
+      const indicator = document.getElementById('nav-step-indicator');
+
+      if (!nav || !backBtn || !nextBtn || !indicator) return;
+
+      // Hide bottom nav on the welcome screen for a clean opening
+      if (currentSectionIndex === 0) {
+        nav.classList.add('hidden');
+      } else {
+        nav.classList.remove('hidden');
+      }
+
+      backBtn.disabled = currentSectionIndex <= 0;
+      nextBtn.disabled = currentSectionIndex >= sectionOrder.length - 1;
+      indicator.textContent = `${currentSectionIndex + 1} / ${sectionOrder.length}`;
+    }
+
     function goToSection(targetId) {
       const current = document.querySelector('.view-section.active');
       const next = document.getElementById(targetId);
       if (!next || current === next) return;
+
+      const idx = sectionOrder.indexOf(targetId);
+      if (idx !== -1) currentSectionIndex = idx;
 
       const brand = document.getElementById('top-brand');
       if (targetId === 'section-welcome') {
@@ -1189,6 +1255,8 @@
       } else {
         brand.classList.remove('hidden');
       }
+
+      updateNavControls();
 
       if (current) {
         current.classList.remove('visible');
@@ -1200,6 +1268,18 @@
             requestAnimationFrame(() => next.classList.add('visible'));
           });
         }, 300);
+      }
+    }
+
+    function goBack() {
+      if (currentSectionIndex > 0) {
+        goToSection(sectionOrder[currentSectionIndex - 1]);
+      }
+    }
+
+    function goForward() {
+      if (currentSectionIndex < sectionOrder.length - 1) {
+        goToSection(sectionOrder[currentSectionIndex + 1]);
       }
     }
 
@@ -1803,6 +1883,7 @@
       renderCards();
       initSnow();
       drawSnow();
+      updateNavControls();
     });
   </script>
 </body>
