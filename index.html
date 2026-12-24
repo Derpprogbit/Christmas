@@ -1220,6 +1220,7 @@
       'section-certificate'
     ];
     let currentSectionIndex = 0;
+    let navUnlocked = false;
 
     function updateNavControls() {
       const nav = document.getElementById('nav-controls');
@@ -1230,7 +1231,7 @@
       if (!nav || !backBtn || !nextBtn || !indicator) return;
 
       // Hide bottom nav on the welcome screen for a clean opening
-      if (currentSectionIndex === 0) {
+      if (!navUnlocked || currentSectionIndex === 0) {
         nav.classList.add('hidden');
       } else {
         nav.classList.remove('hidden');
@@ -1754,6 +1755,8 @@
       doc.text('SIGNATURE', w - 180, 694, { align: 'center' });
 
       doc.save('Official-Permission-to-Court-Patricia.pdf');
+      navUnlocked = true;
+      updateNavControls();
     }
 
     /* ==============================================================
